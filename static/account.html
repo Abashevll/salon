@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="kk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Жеке кабинет – Көркем</title><link rel="stylesheet" href="/static/style.css"></head>
+<body><header id="hdr"></header>
+<div class="pagehead"><div class="wrap"><h1>Жеке кабинет</h1><p id="who"></p></div></div>
+<div class="wrap"><section><div class="line"><h2>Жазылуларым</h2><a class="btn sm" href="/book">Жаңа жазылу</a></div><div id="mine"></div></section></div>
+<footer id="ftr"></footer><div class="toast" id="toast"></div>
+<script src="/static/app.js"></script>
+<script>
+async function load(){const bs=await api("/api/bookings");
+$("#mine").innerHTML=bs.length?bs.map(b=>`<div class="panel"><div class="line"><b>${b.icon} ${esc(b.service)}</b><b>${fmt(b.price)}</b></div>
+<div class="muted">${fd(b.start)} · ${b.minutes} мин · Шебер: ${esc(b.master)}</div>${b.note?`<div class="muted">Тілек: ${esc(b.note)}</div>`:""}
+<div class="line">${tag(b.status)}${["Күтілуде","Расталды"].includes(b.status)?`<button class="btn sm dark" data-cancel="${b.id}">Бас тарту</button>`:""}</div></div>`).join("")
+:`<p class="muted">Әзірге жазылу жоқ. <a href="/book">Алғашқы жазылуды жасаңыз</a>.</p>`}
+$("#mine").onclick=async e=>{const id=e.target.dataset.cancel;if(!id||!confirm("Жазылудан бас тартасыз ба?"))return;
+try{await api(`/api/bookings/${id}/cancel`,"POST");toast("Жазылу бас тартылды");load()}catch(x){toast(x.message)}};
+init(true).then(ok=>{if(!ok)return;$("#who").textContent=`${user.name} · ${user.email} · ${user.phone||""}`;
+if(new URLSearchParams(location.search).get("ok"))toast("Жазылу қабылданды! Әкімші растайды");load()});
+</script></body></html>

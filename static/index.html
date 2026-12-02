@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="kk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Басты бет – Көркем</title><link rel="stylesheet" href="/static/style.css"></head>
+<body><header id="hdr"></header>
+<div class="hero"><div class="wrap"><h1>Сұлулыққа апаратын жол осында</h1>
+<p>Қызметті, шебер мен ыңғайлы уақытты таңдап, онлайн жазылыңыз. Кезекте тұрып, күтудің қажеті жоқ.</p>
+<a class="btn" href="/book">Қазір жазылу</a><a class="btn ghost" href="/services">Қызметтерді көру</a></div></div>
+<div class="wrap"><section><h2>Танымал қызметтер</h2><div class="grid" id="pop"></div>
+<p><a href="/services">Барлық қызметтер →</a></p></section>
+<section><h2>Біздің артықшылықтар</h2><div class="feat">
+<div><b>Онлайн жазылу</b><br><span class="muted">Бос уақытты бірден көріп, 1 минутта жазыласыз.</span></div>
+<div><b>Тәжірибелі шеберлер</b><br><span class="muted">Әр бағыт бойынша білікті мамандар жұмыс істейді.</span></div>
+<div><b>Ашық бағалар</b><br><span class="muted">Қызмет құны жазылар алдында көрсетіледі.</span></div></div></section>
+<section><h2>Қалай жазылуға болады</h2><div class="feat">
+<div class="step"><span class="num">1</span><span>Қызмет пен шебер таңдаңыз</span></div>
+<div class="step"><span class="num">2</span><span>Ыңғайлы күн мен уақытты белгілеңіз</span></div>
+<div class="step"><span class="num">3</span><span>Жазылуды растап, салонға келіңіз</span></div></div></section>
+<section><h2>Біздің шеберлер</h2><div class="grid" id="mast"></div></section></div>
+<div class="band"><h2>Өзіңізге уақыт бөліңіз</h2><a class="btn" href="/book">Жазылу</a></div>
+<footer id="ftr"></footer><div class="toast" id="toast"></div>
+<script src="/static/app.js"></script>
+<script>
+init().then(async()=>{const[ss,ms]=await Promise.all([api("/api/services"),api("/api/masters")]);
+const seen=new Set();$("#pop").innerHTML=ss.filter(s=>!seen.has(s.cat)&&seen.add(s.cat)).slice(0,4).map(svcCard).join("");
+$("#mast").innerHTML=ms.slice(0,4).map(mastCard).join("")});
+</script></body></html>

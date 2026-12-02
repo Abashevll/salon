@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="kk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Кіру – Көркем</title><link rel="stylesheet" href="/static/style.css"></head>
+<body><header id="hdr"></header>
+<div class="pagehead"><div class="wrap"><h1 id="ttl">Кіру</h1><p>Жазылу үшін жүйеге кіріңіз немесе тіркеліңіз</p></div></div>
+<div class="wrap"><section><div class="tabs"><button class="chip on" id="tLogin">Кіру</button><button class="chip" id="tReg">Тіркелу</button></div>
+<div class="formbox"><label id="lName" hidden>Аты-жөніңіз<input id="fName" autocomplete="name"></label>
+<label>Email<input id="fEmail" type="email" autocomplete="email"></label>
+<label id="lPhone" hidden>Телефон<input id="fPhone" type="tel" placeholder="+7 7XX XXX XX XX"></label>
+<label>Құпиясөз<input id="fPass" type="password" autocomplete="current-password"></label>
+<div class="err" id="err"></div><button class="btn" id="go">Кіру</button></div></section></div>
+<footer id="ftr"></footer><div class="toast" id="toast"></div>
+<script src="/static/app.js"></script>
+<script>
+let reg=false;const q=new URLSearchParams(location.search),n=q.get("next"),dest=n&&n[0]==="/"&&n[1]!=="/"?n:"/";
+function mode(r){reg=r;$("#tLogin").classList.toggle("on",!r);$("#tReg").classList.toggle("on",r);
+$("#lName").hidden=$("#lPhone").hidden=!r;$("#go").textContent=r?"Тіркелу":"Кіру";$("#ttl").textContent=r?"Тіркелу":"Кіру";$("#err").textContent=""}
+$("#tLogin").onclick=()=>mode(false);$("#tReg").onclick=()=>mode(true);
+$("#go").onclick=async()=>{try{const b={email:$("#fEmail").value,password:$("#fPass").value};
+if(reg){b.name=$("#fName").value;b.phone=$("#fPhone").value}
+await api(reg?"/api/register":"/api/login","POST",b);location.href=dest}catch(e){$("#err").textContent=e.message}};
+init().then(()=>{if(user)location.href=dest});
+</script></body></html>

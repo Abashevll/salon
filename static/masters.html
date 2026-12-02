@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html lang="kk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Шеберлер – Көркем</title><link rel="stylesheet" href="/static/style.css"></head>
+<body><header id="hdr"></header>
+<div class="pagehead"><div class="wrap"><h1>Біздің шеберлер</h1><p>Өзіңізге ұнайтын маманды таңдаңыз</p></div></div>
+<div class="wrap"><section><div class="chips" id="chips"></div><div class="grid" id="grid"></div></section></div>
+<footer id="ftr"></footer><div class="toast" id="toast"></div>
+<script src="/static/app.js"></script>
+<script>
+let ms=[],cat="Барлығы";
+function draw(){const cs=["Барлығы",...new Set(ms.map(s=>s.cat))];
+$("#chips").innerHTML=cs.map(c=>`<button class="chip ${c===cat?"on":""}" data-c="${esc(c)}">${esc(c)}</button>`).join("");
+$("#grid").innerHTML=ms.filter(s=>cat==="Барлығы"||s.cat===cat).map(mastCard).join("")}
+$("#chips").onclick=e=>{if(e.target.dataset.c){cat=e.target.dataset.c;draw()}};
+init().then(async()=>{ms=await api("/api/masters");draw()});
+</script></body></html>

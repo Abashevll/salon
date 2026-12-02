@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="kk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Жазылу – Көркем</title><link rel="stylesheet" href="/static/style.css"></head>
+<body><header id="hdr"></header>
+<div class="pagehead"><div class="wrap"><h1>Онлайн жазылу</h1><p>Қызмет, шебер және уақытты таңдаңыз</p></div></div>
+<div class="wrap"><section><div class="formbox">
+<label>Қызмет<select id="svc"></select></label><label>Шебер<select id="mst"></select></label>
+<div class="panel muted" id="sum" style="margin:0"></div>
+<label>Күні<input type="date" id="date"></label>
+<div><b style="font-size:.9rem">Бос уақыттар</b><div class="slots" id="slots"></div></div>
+<label>Тілек (міндетті емес)<textarea id="note" rows="2" maxlength="200"></textarea></label>
+<div class="err" id="err"></div><button class="btn" id="go">Жазылуды растау</button></div></section></div>
+<footer id="ftr"></footer><div class="toast" id="toast"></div>
+<script src="/static/app.js"></script>
+<script>
+let ss=[],ms=[],time=null;
+const cur=()=>ss.find(s=>s.id==$("#svc").value);
+function setMasters(pref){const c=cur();if(!c)return;const l=ms.filter(m=>m.cat===c.cat);
+$("#mst").innerHTML=l.map(m=>`<option value="${m.id}">${esc(m.name)}</option>`).join("");if(pref)$("#mst").value=pref;
+$("#sum").textContent=`Ұзақтығы: ${c.minutes} минут · Бағасы: ${fmt(c.price)}`;loadSlots()}
+async function loadSlots(){time=null;const b=$("#slots");
+if(!$("#mst").value||!$("#date").value){b.innerHTML=`<span class="muted">Бұл санатта шебер жоқ</span>`;return}
+try{const s=await api(`/api/slots?service_id=${$("#svc").value}&master_id=${$("#mst").value}&date=${$("#date").value}`);
+b.innerHTML=s.length?s.map(t=>`<button class="slot" data-t="${t}">${t}</button>`).join(""):`<span class="muted">Бұл күні бос уақыт жоқ. Басқа күнді таңдаңыз</span>`}
+catch(e){b.innerHTML=`<span class="err">${esc(e.message)}</span>`}}
+$("#svc").onchange=()=>setMasters();$("#mst").onchange=$("#date").onchange=loadSlots;
+$("#slots").onclick=e=>{if(!e.target.dataset.t)return;time=e.target.dataset.t;document.querySelectorAll(".slot").forEach(b=>b.classList.toggle("on",b===e.target))};
+$("#go").onclick=async()=>{if(!time)return $("#err").textContent="Уақытты таңдаңыз";
+try{await api("/api/bookings","POST",{service_id:+$("#svc").value,master_id:+$("#mst").value,date:$("#date").value,time,note:$("#note").value});location.href="/account?ok=1"}
+catch(e){$("#err").textContent=e.message;loadSlots()}};
+init(true).then(async ok=>{if(!ok)return;[ss,ms]=await Promise.all([api("/api/services"),api("/api/masters")]);
+const q=new URLSearchParams(location.search),m=ms.find(m=>m.id==q.get("master"));
+$("#svc").innerHTML=ss.map(s=>`<option value="${s.id}">${esc(s.name)}</option>`).join("");
+const sid=q.get("service")||(m&&ss.find(s=>s.cat===m.cat)?.id);if(sid)$("#svc").value=sid;
+const iso=new Date().toISOString().slice(0,10);$("#date").min=$("#date").value=iso;$("#date").max=new Date(Date.now()+59*864e5).toISOString().slice(0,10);
+setMasters(m?.id)});
+</script></body></html>
